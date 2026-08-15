@@ -724,88 +724,133 @@ st.success(
 
 
 # =========================================================
-# FIELD-BASED APTITUDE ASSESSMENT
+# 🧠 COMPUTER SCIENCE APTITUDE - NEXT STEP
 # =========================================================
 
-st.divider()
+if field == "Computer Science & IT":
 
-st.header("🧠 Field-Based Aptitude Assessment")
+    st.divider()
 
-st.write(
-    "Answer questions related to your selected career field. "
-    "Questions are dynamically fetched from an external API."
-)
+    st.header("🧠 Next Step: Aptitude Assessment")
 
-aptitude_field = st.selectbox(
-    "🎯 Select your career field:",
-    [
-        "Programming",
-        "Data Analytics",
-        "Artificial Intelligence",
-        "Cyber Security",
-        "Cloud Computing"
-    ]
-)
+    st.info(
+        """
+        🎯 You selected **Computer Science & IT**.
 
-if "api_questions" not in st.session_state:
-
-    st.session_state.api_questions = []
-
-
-if st.button("🚀 Start Aptitude Assessment"):
-
-    st.session_state.api_questions = get_api_questions(5)
-
-
-if st.session_state.api_questions:
-
-    st.subheader(
-        f"📚 {aptitude_field} Assessment"
+        Test your technical knowledge with a short
+        aptitude assessment using questions fetched
+        from an external API.
+        """
     )
 
-    answers = {}
+    if "show_aptitude" not in st.session_state:
+        st.session_state.show_aptitude = False
 
-    for i, q in enumerate(
-        st.session_state.api_questions
+    if st.button(
+        "➡️ Start Aptitude Assessment",
+        use_container_width=True
     ):
 
-        st.markdown(
-            f"### Question {i + 1} of {len(st.session_state.api_questions)}"
-        )
-
-        st.write(
-            q["question"]
-        )
-
-        answers[i] = st.radio(
-            "Select your answer:",
-            q["options"],
-            key=f"field_question_{i}"
-        )
+        st.session_state.show_aptitude = True
+        st.session_state.api_questions = get_api_questions(5)
 
 
-    if st.button("📊 Submit Assessment"):
+# =========================================================
+# 🧠 API APTITUDE ASSESSMENT
+# =========================================================
 
-        aptitude_score = 0
+if (
+    field == "Computer Science & IT"
+    and st.session_state.get("show_aptitude", False)
+):
+
+    st.divider()
+
+    st.header("🧠 Computer Science Aptitude Assessment")
+
+    st.write(
+        "Answer the following questions to test your "
+        "technical knowledge."
+    )
+
+    if st.session_state.get("api_questions"):
+
+        answers = {}
 
         for i, q in enumerate(
             st.session_state.api_questions
         ):
 
-            if answers[i] == q["correct"]:
+            st.markdown(
+                f"### Question {i + 1} "
+                f"of {len(st.session_state.api_questions)}"
+            )
 
-                aptitude_score += 1
+            st.write(q["question"])
+
+            answers[i] = st.radio(
+                "Select your answer:",
+                q["options"],
+                key=f"cs_question_{i}"
+            )
 
 
-        percentage = (
-            aptitude_score
-            / len(st.session_state.api_questions)
-        ) * 100
+        if st.button(
+            "📊 Submit Aptitude Assessment",
+            use_container_width=True
+        ):
+
+            aptitude_score = 0
+
+            for i, q in enumerate(
+                st.session_state.api_questions
+            ):
+
+                if answers[i] == q["correct"]:
+                    aptitude_score += 1
 
 
-        st.success(
-            f"🎉 {aptitude_field} Aptitude Score: "
-            f"{aptitude_score}/"
-            f"{len(st.session_state.api_questions)} "
-            f"({percentage:.0f}%)"
-        )
+            total_questions = len(
+                st.session_state.api_questions
+            )
+
+            percentage = (
+                aptitude_score / total_questions
+            ) * 100
+
+
+            st.success(
+                "🎉 Aptitude Assessment Completed!"
+            )
+
+            st.metric(
+                "🧠 Your Aptitude Score",
+                f"{aptitude_score}/{total_questions}"
+            )
+
+            st.progress(
+                percentage / 100
+            )
+
+            st.write(
+                f"### 🎯 Score: {percentage:.0f}%"
+            )
+
+
+            if percentage >= 80:
+
+                st.success(
+                    "🌟 Excellent! Your technical aptitude is strong."
+                )
+
+            elif percentage >= 60:
+
+                st.warning(
+                    "👍 Good! Keep practicing to improve your technical skills."
+                )
+
+            else:
+
+                st.info(
+                    "📚 Keep learning and practicing technical concepts."
+                )
